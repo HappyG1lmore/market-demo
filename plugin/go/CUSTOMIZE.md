@@ -23,10 +23,22 @@ var ContractConfig = &PluginConfig{
 
 CheckTx performs stateless validation and returns authorized signers.
 
+If your transaction type has a minimum fee, add a field to `FeeParams` in `proto/tx.proto` and
+a case to the fee validation switch in `CheckTx`:
+
+```go
+// In proto/tx.proto - add fee field
+message FeeParams {
+    uint64 send_fee = 1;
+    uint64 reward_fee = 2;  // Add new fee field
+}
+```
+
 ```go
 // In contract.go - add to CheckTx switch statement
 func (c *Contract) CheckTx(request *PluginCheckRequest) *PluginCheckResponse {
-    // ... existing fee validation ...
+    // ... existing fee validation reads FeeParams from state ...
+    // ... then checks: request.Tx.Fee >= minFees.<YourTxType>Fee ...
 
     msg, err := FromAny(request.Tx.Msg)
     if err != nil {

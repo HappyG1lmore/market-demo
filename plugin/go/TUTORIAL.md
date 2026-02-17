@@ -72,12 +72,14 @@ var ContractConfig = &PluginConfig{
 
 ## Step 4: Add CheckTx Validation
 
-Add cases in the `CheckTx` function switch statement:
+If your transaction type has a minimum fee, add a field to `FeeParams` in `proto/tx.proto`
+and a case to the fee validation switch in `CheckTx`. Then add cases in the message switch:
 
 ```go
 func (c *Contract) CheckTx(request *PluginCheckRequest) *PluginCheckResponse {
-    // ... existing fee validation ...
-    
+    // ... existing fee validation reads FeeParams from state ...
+    // ... then checks: request.Tx.Fee >= minFees.<YourTxType>Fee ...
+
     msg, err := FromAny(request.Tx.Msg)
     if err != nil {
         return &PluginCheckResponse{Error: err}

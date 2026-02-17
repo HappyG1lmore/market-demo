@@ -228,7 +228,10 @@ func (vs *VersionedStore) ArchiveIterator(prefix []byte) (lib.IteratorI, lib.Err
 // <= store.version for each unique user key within the prefix range.
 func (vs *VersionedStore) newVersionedIterator(prefix []byte, reverse bool, seek bool) (
 	*VersionedIterator, lib.ErrorI) {
-	// validate prefix
+	// validate prefix — panics if prefix is not in length-prefixed format.
+	// Callers (including plugins using PluginRangeRead) must pass prefixes encoded with
+	// JoinLenPrefix(). For example, JoinLenPrefix([]byte{3}) produces []byte{1, 3}.
+	// Passing a raw prefix like []byte{3} will panic with "corrupt or incomplete key".
 	_ = lib.DecodeLengthPrefixed(prefix)
 	// use property filter if possible
 	var filters []pebble.BlockPropertyFilter

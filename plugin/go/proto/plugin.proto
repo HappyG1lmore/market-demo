@@ -153,11 +153,14 @@ message PluginKeyRead {
   bytes key = 2;
 }
 
-// PluginRangeRead requests an iteration over a key range with optional limits and direction
+// PluginRangeRead requests an iteration over a key range with optional limits and direction.
+// IMPORTANT: prefix must be in length-prefixed format (use JoinLenPrefix).
+// Example: to iterate all keys under prefix byte 3, use JoinLenPrefix([]byte{3}) which
+// produces []byte{1, 3}. Passing a raw prefix like []byte{3} will panic the store.
 message PluginRangeRead {
   // query_id to correlate requests and responses
   uint64 query_id = 1; // @gotags: json:"queryId"
-  // prefix: the prefix to iterate over
+  // prefix: the prefix to iterate over (MUST be length-prefixed via JoinLenPrefix)
   bytes prefix = 2;
   // limit: maximum number of entries to return
   uint64 limit = 3;
