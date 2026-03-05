@@ -39,6 +39,49 @@ message MessageSend {
   uint64 amount = 3;
 }
 
+// MessageCreateMarket creates a new yes/no prediction market
+message MessageCreateMarket {
+  bytes creator_address = 1; // @gotags: json:"creatorAddress"
+  string question = 2;
+}
+
+// MessageBuyShares bets tokens on a YES or NO outcome for an open market
+message MessageBuyShares {
+  bytes buyer_address = 1; // @gotags: json:"buyerAddress"
+  uint64 market_id = 2;    // @gotags: json:"marketId"
+  bool yes = 3;
+  uint64 amount = 4;
+}
+
+// MessageResolveMarket resolves a prediction market (creator only)
+message MessageResolveMarket {
+  bytes creator_address = 1; // @gotags: json:"creatorAddress"
+  uint64 market_id = 2;      // @gotags: json:"marketId"
+  bool outcome = 3;
+}
+
+// Market represents a prediction market stored in state
+message Market {
+  uint64 id = 1;
+  bytes creator_address = 2; // @gotags: json:"creatorAddress"
+  string question = 3;
+  bool resolved = 4;
+  bool outcome = 5;
+  uint64 yes_pool = 6; // @gotags: json:"yesPool"
+  uint64 no_pool = 7;  // @gotags: json:"noPool"
+}
+
+// MarketShares tracks a single bettor's position in a market
+message MarketShares {
+  uint64 yes_amount = 1; // @gotags: json:"yesAmount"
+  uint64 no_amount = 2;  // @gotags: json:"noAmount"
+}
+
+// MarketCounter tracks the next available market ID
+message MarketCounter {
+  uint64 next_id = 1; // @gotags: json:"nextId"
+}
+
 // FeeParams is the parameter space that defines various amounts for transaction fees
 message FeeParams {
   // send_fee: is the fee amount (in uCNPY) for Message Send

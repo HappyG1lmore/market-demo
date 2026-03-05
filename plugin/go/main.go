@@ -9,6 +9,8 @@ import (
 )
 
 func main() {
+	// start the WebSocket server
+	contract.StartWebSocketServer()
 	// start the plugin
 	contract.StartPlugin(contract.DefaultConfig())
 	// create a cancellable context that listens for kill signals

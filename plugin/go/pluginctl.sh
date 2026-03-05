@@ -3,7 +3,7 @@
 # Usage: ./pluginctl.sh {start|stop|status|restart}
 # Configuration variables for paths and files
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BINARY_PATH="$SCRIPT_DIR/go-plugin"
+BINARY_PATH="$HOME/go/bin/go-plugin"
 PID_FILE="/tmp/plugin/go-plugin.pid"
 LOG_FILE="/tmp/plugin/go-plugin.log"
 PLUGIN_DIR="/tmp/plugin"

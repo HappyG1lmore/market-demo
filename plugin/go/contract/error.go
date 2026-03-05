@@ -74,3 +74,15 @@ func ErrInvalidAmount() *PluginError {
 func ErrTxFeeBelowStateLimit() *PluginError {
 	return NewError(14, DefaultModule, "tx.fee is below state limit")
 }
+
+func ErrMarketNotFound() *PluginError {
+	return NewError(15, DefaultModule, "market not found")
+}
+
+func ErrMarketResolved() *PluginError {
+	return NewError(16, DefaultModule, "market is already resolved")
+}
+
+func ErrNotMarketCreator() *PluginError {
+	return NewError(17, DefaultModule, "only the market creator can resolve it")
+}

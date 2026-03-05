@@ -20,13 +20,14 @@ import (
 
 // Plugin defines the 'VM-less' extension of the Finite State Machine
 type Plugin struct {
-	fsmConfig       *PluginFSMConfig                      // the FSM configuration
-	pluginConfig    *PluginConfig                         // the plugin configuration
-	conn            net.Conn                              // the underlying unix sock file connection
-	pending         map[uint64]chan isFSMToPlugin_Payload // the outstanding requests from the contract
-	requestContract map[uint64]*Contract                  // maps request IDs to their contract context for concurrent operations
-	l               sync.Mutex                            // thread safety
-	config          Config                                // general app config
+	fsmConfig            *PluginFSMConfig                      // the FSM configuration
+	pluginConfig         *PluginConfig                         // the plugin configuration
+	conn                 net.Conn                              // the underlying unix sock file connection
+	pending              map[uint64]chan isFSMToPlugin_Payload // the outstanding requests from the contract
+	requestContract      map[uint64]*Contract                  // maps request IDs to their contract context for concurrent operations
+	l                    sync.Mutex                            // thread safety
+	config               Config                                // general app config
+	lastBroadcastHeight  uint64                                // last height broadcast to WebSocket clients (dedup)
 }
 
 // socketPath is the name of the plugin socket exposed by the base SDK
@@ -66,6 +67,18 @@ func StartPlugin(c Config) {
 	}
 	// exit
 	return
+}
+
+// ShouldBroadcastEndBlock returns true the first time it is called for a given height.
+// The FSM fires EndBlock twice per block (proposal + commit); this deduplicates broadcasts.
+func (p *Plugin) ShouldBroadcastEndBlock(height uint64) bool {
+	p.l.Lock()
+	defer p.l.Unlock()
+	if p.lastBroadcastHeight >= height {
+		return false
+	}
+	p.lastBroadcastHeight = height
+	return true
 }
 
 // Handshake() sends the contract configuration to the FSM and awaits a reply
