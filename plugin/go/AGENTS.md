@@ -48,9 +48,45 @@ Follow the pattern in `TUTORIAL.md`:
 ## State Management
 
 ### Key Prefixes
-- `[]byte{1}` - Account storage
-- `[]byte{2}` - Pool storage  
-- `[]byte{7}` - Governance parameters
+
+The plugin and FSM share the same underlying key-value store. **Prefix collisions cause silent proto field aliasing** — foreign bytes are deserialized as the wrong message type with no error. Always check this table before choosing a prefix for a new data structure.
+
+#### FSM reserved prefixes (`fsm/key.go`)
+
+| Byte | FSM usage |
+|------|-----------|
+| 1    | accounts |
+| 2    | pools |
+| 3    | validators |
+| 4    | committees |
+| 5    | unstaking |
+| 6    | paused |
+| 7    | governance params |
+| 8    | non-signers |
+| 9    | last proposers |
+| 10   | supply |
+| 11   | delegates |
+| 12   | committees data |
+| 13   | order book |
+| 14   | retired committees |
+| 15   | dex |
+
+#### Shared plugin prefixes (intentional — access the same FSM store)
+
+| Byte | Usage |
+|------|-------|
+| 1    | accounts |
+| 2    | pools |
+| 7    | fee params |
+
+#### Plugin-only prefix allocation
+
+Bytes 16–23 are reserved for future Canopy/FSM expansion. Plugin-specific data structures must use prefix bytes **≥ 24**. Allocate sequentially from 24 upward.
+
+| Byte  | Reserved for |
+|-------|-------------|
+| 16–23 | reserved for future Canopy/FSM use |
+| 24+   | available for plugin data structures |
 
 ### State Operations
 ```go
