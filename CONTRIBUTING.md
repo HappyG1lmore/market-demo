@@ -121,9 +121,8 @@ Key requirements:
   - Example: `// Transaction represents a single blockchain transaction.`
 
 - **Branch Strategy**: All pull requests should be:
-  - Based on the `development` branch
-  - Opened against the `development` branch
-  - Merged into `development` first before being promoted to `main`
+  - Based on the `main` branch
+  - Opened against the `main` branch
 
 - **EditorConfig Support**: We recommend using EditorConfig to maintain consistent coding styles.
   The project includes an `.editorconfig` file that defines common formatting rules.
